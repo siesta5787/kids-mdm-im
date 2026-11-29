@@ -14,13 +14,15 @@ import org.signal.core.models.recipients.RecipientId
 /**
  * Parental settings, kept in their own private preferences file instead of Signal's key-value
  * store, so Signal's SignalStore needs no changes. Not included in Signal backups: these belong to
- * this install. Values are read through this object only, so they can later be pushed from
- * kid-phone-server through the launcher without touching the call sites.
+ * this install. Values are read through this object only; [KidsManagedConfig] writes the ones set
+ * from kid-phone-server.
  */
 object KidsSettings {
   private const val FILE = "kidsmdm_settings"
 
   private const val PIN_HASH = "parental_pin.hash"
+  private const val SERVER_PIN_HASH = "parental_pin.server_hash"
+  private const val SERVER_PIN_SALT = "parental_pin.server_salt"
   private const val BLOCK_VOICE_CALLS = "call_blocking.block_voice"
   private const val BLOCK_VIDEO_CALLS = "call_blocking.block_video"
   private const val APPROVED_CONTACTS_ONLY = "contacts.approved_only"
@@ -41,6 +43,20 @@ object KidsSettings {
   var pinHash: String?
     get() = requirePrefs().getString(PIN_HASH, null)
     set(value) = requirePrefs().edit { putString(PIN_HASH, value) }
+
+  /** The launcher's offline override PIN (hex PBKDF2), see [org.kidsmdm.im.pin.KidsPin]. */
+  val serverPinHash: String?
+    get() = requirePrefs().getString(SERVER_PIN_HASH, null)
+
+  val serverPinSalt: String?
+    get() = requirePrefs().getString(SERVER_PIN_SALT, null)
+
+  fun setServerPin(hashHex: String?, saltHex: String?) {
+    requirePrefs().edit {
+      putString(SERVER_PIN_HASH, hashHex)
+      putString(SERVER_PIN_SALT, saltHex)
+    }
+  }
 
   var blockVoiceCalls: Boolean
     get() = prefs?.getBoolean(BLOCK_VOICE_CALLS, false) ?: false

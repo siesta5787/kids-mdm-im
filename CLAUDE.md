@@ -78,7 +78,21 @@ touched Signal files short: `git diff --stat signal-stable main -- . ':!**/kids*
   - `KidsMdm` + `KidsInitProvider`: startup, run from a manifest provider before Signal's
     `Application.onCreate`. No change to Signal's Application class.
   - `KidsSettings`: parental settings in their own SharedPreferences (`kidsmdm_settings`), not
-    SignalStore. Read only through this object, so they can later be pushed from the server.
+    SignalStore. Read only through this object.
+  - `KidsManagedConfig`: settings set from kid-phone-server's Messenger page (server v0.28.0),
+    which the launcher (v0.59.0, `AppEnforcer.applyMessengerConfig`) passes on as Android managed
+    configuration (`setApplicationRestrictions`, Device Owner only). The bundle keys are a
+    **contract with the launcher**: `pin_hash`/`pin_salt` (the launcher's offline override PIN,
+    hex PBKDF2-HMAC-SHA256, 210 000 rounds; `KidsPin` checks it), `revision`, and when set on the
+    server `block_voice_calls`, `block_video_calls`, `approved_contacts_only`, `approved_contacts`
+    (JSON `[{address, label}]`), `mollysocket_url`. "Last change wins": everything applies when
+    `revision` changes (and only once registered), the PIN when its hash changes; a later change
+    on the phone stays until the next server save. Missing on/off keys = "set on the phone". The
+    server's contacts are merged (its people added and looked up, ones dropped from it removed,
+    people added on the phone kept; a lookup that finds no account is retried only on the next
+    save). Read at start, on `ACTION_APPLICATION_RESTRICTIONS_CHANGED` (registered receivers
+    only) and when MainActivity resumes, before the first-run push prompt. Its own prefs file is
+    `kidsmdm_managed`. Nothing reports the phone's settings back to the server.
   - `pin/`: `KidsPinGate` locks settings-type screens **by package** with an activity-lifecycle
     callback. It needs no hook, and screens Signal adds in those packages are locked automatically.
     PIN prompt/setup screens. Re-locks 15 s after leaving locked screens, or when backgrounded.
@@ -224,6 +238,7 @@ mollyim fork network (too big for GitHub's "Leave fork network" button). Consequ
 - [x] Phase 5: block unknown contacts (Molly's rule: system contact, profile shared, or shared
       accepted group), toggle in Parental controls, off by default
 - [x] Approved contacts replaced "block unknown contacts" (2026-11-28); Stories off by default
+- [x] Parental controls and PIN settable from kid-phone-server's Messenger page (2026-11-28, `KidsManagedConfig`)
 - [x] Phase 6: UnifiedPush (launcher distributor + MollySocket) with a first-run choice between
       Always connected and UnifiedPush, no Google Play wording; journal messages/calls blocked by
       "Block unknown contacts"

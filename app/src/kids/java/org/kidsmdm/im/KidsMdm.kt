@@ -27,8 +27,12 @@ object KidsMdm {
     KidsSettings.init(application)
     KidsPinGate.install(application)
     KidsPush.init(application)
+    KidsManagedConfig.init(application)
     // Runs after Signal's Application.onCreate (same main-thread message), once its dependencies exist.
-    Handler(Looper.getMainLooper()).post { KidsPush.onAppStarted() }
+    Handler(Looper.getMainLooper()).post {
+      KidsPush.onAppStarted()
+      KidsManagedConfig.apply()
+    }
     KidsHooks.forcedRemoteConfig = KidsForcedConfig.VALUES
     KidsHooks.hiddenAppSettingsRows = KidsPolicy.HIDDEN_APP_SETTINGS_ROWS
 
