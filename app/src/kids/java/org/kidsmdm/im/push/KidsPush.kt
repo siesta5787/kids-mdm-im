@@ -9,6 +9,7 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import org.kidsmdm.im.KidsDefaults
+import org.kidsmdm.im.KidsManagedConfig
 import org.kidsmdm.im.KidsSettings
 import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.logging.Log
@@ -119,6 +120,8 @@ object KidsPush {
     override fun onActivityResumed(activity: Activity) {
       if (activity.javaClass.name != MAIN_ACTIVITY) return
       KidsDefaults.applyOnce()
+      // Before the prompt: a delivery method set on the server skips it.
+      KidsManagedConfig.apply()
       if (shownThisProcess) return
       if (KidsSettings.pushMethod != null || !SignalStore.account.isRegistered) return
       shownThisProcess = true
