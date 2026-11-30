@@ -33,6 +33,10 @@ same key can read the journal.
 - Choose how new messages arrive.
 - The PIN also locks Signal's settings and other settings screens.
 
+These can also be set from the parent's server (its **Messenger settings** page for the phone),
+and the launcher passes them on. The phone applies them each time the page is saved; a change made
+on the phone stays until the next save. With the server, the parental PIN is the launcher's PIN.
+
 Stories are off to begin with; a parent can turn them on in Settings.
 
 **Turned off or hidden:** location sharing, payments, donations, invites, GIF search, promotional
@@ -47,7 +51,7 @@ push. New messages arrive over Signal's own connection ("Always connected"), or 
 
 - Android 14 or newer, 64-bit ARM.
 - A phone number for the Signal account.
-- The launcher and server above for the journal and UnifiedPush.
+- The launcher and server above for the journal, UnifiedPush and settings from the server.
 - People calling the child need a current Signal app. Older apps based on Signal 8.19 or earlier,
   including Molly 8.19, can't connect calls with it.
 

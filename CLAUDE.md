@@ -238,7 +238,8 @@ mollyim fork network (too big for GitHub's "Leave fork network" button). Consequ
 - [x] Phase 5: block unknown contacts (Molly's rule: system contact, profile shared, or shared
       accepted group), toggle in Parental controls, off by default
 - [x] Approved contacts replaced "block unknown contacts" (2026-11-28); Stories off by default
-- [x] Parental controls and PIN settable from kid-phone-server's Messenger page (2026-11-28, `KidsManagedConfig`)
+- [x] Parental controls and PIN settable from kid-phone-server's Messenger page (`KidsManagedConfig`;
+      v0.15 with server v0.28.0 and launcher v0.59.0; confirmed working on a phone 2026-11-29)
 - [x] Phase 6: UnifiedPush (launcher distributor + MollySocket) with a first-run choice between
       Always connected and UnifiedPush, no Google Play wording; journal messages/calls blocked by
       "Block unknown contacts"
