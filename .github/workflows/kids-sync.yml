@@ -87,8 +87,19 @@ jobs:
           fi
           # This repo isn't a GitHub fork, so it needs its own copy of Signal's Git LFS files
           # (screenshot-test images): GitHub rejects pushes that reference ones it doesn't have.
-          git lfs fetch --all signal "refs/signal-tags/$tag"
-          git lfs push origin "refs/signal-tags/$tag"
+          # Only bother if the release's new commits reference LFS files at all.
+          new_lfs=$(git lfs push --dry-run origin "refs/signal-tags/$tag")
+          if [ -n "$new_lfs" ]; then
+            # Download from a scratch repo: checkout applies SYNC_PAT to every github.com request
+            # from this one, and Signal's LFS server rejects it. The scratch repo has no token and
+            # writes into this repo's LFS storage.
+            scratch="$RUNNER_TEMP/signal-lfs.git"
+            git clone -q --bare --shared . "$scratch"
+            git -C "$scratch" update-ref refs/heads/signal-release "$(git rev-parse "refs/signal-tags/$tag^{commit}")"
+            git -C "$scratch" remote add signal "$SIGNAL_REMOTE"
+            git -C "$scratch" -c lfs.storage="$PWD/.git/lfs" lfs fetch --all signal refs/heads/signal-release
+            git lfs push origin "refs/signal-tags/$tag"
+          fi
           # Mirror the release so it's easy to diff against.
           git push -f origin "refs/signal-tags/$tag^{commit}:refs/heads/signal-stable"
 
@@ -138,6 +149,21 @@ jobs:
             --body "$(printf 'The automatic merge of Signal %s into %s hit conflicts in:\n\n```\n%s\n```\n\nRun log: %s' \
               "${{ steps.stable.outputs.tag }}" "$TARGET_BRANCH" "${{ steps.merge.outputs.conflicts }}" \
               "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Open an issue about any other failure
+        if: >-
+          failure() && steps.merge.outputs.conflicts == '' &&
+          (steps.fetch.outcome == 'failure' || steps.merge.outcome == 'failure')
+        run: |
+          title="Signal sync: ${{ steps.stable.outputs.tag }} failed before testing"
+          # The sync runs twice a day; don't open the same issue each time.
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --json title --jq '.[].title' | grep -Fxq "$title"; then
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+            --body "Fetching or merging failed; $TARGET_BRANCH was left alone. Run log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
         env:
           GH_TOKEN: ${{ github.token }}
 
