@@ -1501,7 +1501,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       );
       documentViewStub.get().setDocumentClickListener(new ThumbnailClickListener());
       documentViewStub.get().setCancelTransferClickListener(attachmentCancelClickListener);
-      documentViewStub.get().setResendTransferClickListener(new ResendClickListener(messageRecord));
+      documentViewStub.get().setResendTransferClickListener(messageRecord.isOutgoing() ? new ResendClickListener(messageRecord) : downloadClickListener);
       documentViewStub.get().setDownloadClickListener(singleDownloadClickListener);
       documentViewStub.get().setOnLongClickListener(passthroughClickListener);
 
@@ -1917,12 +1917,13 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                          quote.getId(),
                          Recipient.live(quote.getAuthor()).get(),
                          quote.getDisplayText(),
-                         quote.isOriginalMissing(),
+                         quote.getMissingState(),
                          quote.getAttachment(),
                          isStoryReaction(current) ? current.getBody() : null,
                          quote.getQuoteType(),
                          false,
-                         conversationMessage.getQuoteMemberLabel());
+                         conversationMessage.getQuoteMemberLabel(),
+                         quote.getGroupRecipientId() != null ? Recipient.live(quote.getGroupRecipientId()).get() : null);
 
       quoteView.setWallpaperEnabled(hasWallpaper);
       quoteView.setVisibility(View.VISIBLE);
