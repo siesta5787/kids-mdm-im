@@ -221,6 +221,10 @@ mollyim fork network (too big for GitHub's "Leave fork network" button). Consequ
   keeps up to date. A hand-merge of a Signal tag needs the same two steps before pushing:
   `git lfs fetch --all signal <ref>` and `git lfs push origin <ref>`. Builds and tests don't need
   the files (`GIT_LFS_SKIP_SMUDGE=1`).
+- In Actions, never run that fetch from the checked-out repo: checkout applies `SYNC_PAT` to all of
+  github.com, and Signal's LFS server answers "Resource not accessible by personal access token".
+  `kids-sync.yml` downloads through a tokenless scratch repo, only when
+  `git lfs push --dry-run` shows the release has new LFS files.
 
 ## Rebase status (see the plan in the Kids MDM memory / chat of 2026-11-20)
 
