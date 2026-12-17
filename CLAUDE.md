@@ -196,7 +196,7 @@ for review if its package, signing key or permissions change, or its versionCode
 
 | Workflow | What |
 |---|---|
-| `kids-test.yml` | PRs + pushes to `main` (and a `next` staging branch, if one is ever used again): `kidsmdm/scripts/check-no-google.sh` (fails if any Google artifact would ship) + `assembleKidsProdDebug` + `testKidsProdDebugUnitTest` + `processKidsProdReleaseResources` (checks the release-only label overlay merges). Skips the push of a sync merge (already tested by the sync). Caches Robolectric's Android jars, because Maven Central rate-limits the runners |
+| `kids-test.yml` | PRs + pushes to `main` (and a `next` staging branch, if one is ever used again): `kidsmdm/scripts/check-no-google.sh` (fails if any Google artifact would ship) + `assembleKidsProdDebug` + `testKidsProdDebugUnitTest` + `processKidsProdReleaseResources` (checks the release-only label overlay merges). Skips the push of a sync merge (already tested by the sync). Caches Robolectric's Android jars, because Maven Central rate-limits the runners. A Gradle init script starts a fresh test JVM every 50 classes and exits on OOM (Signal's single 2 GB test JVM ran out of heap on 8.39.5 and hung the job) |
 | `kids-test-apk.yml` | pushes to a `next` staging branch (none since cutover): signed release APK as a workflow **artifact** (not a release) for side-loading. versionCode 200000. |
 | `kids-build-apk.yml` | reusable: builds one signed `kidsProdRelease` APK |
 | `kids-tagrelease.yml` | `gh workflow run kids-tagrelease.yml -R siesta5787/kids-mdm-im [-f version=X.YY]`: tags `main` (default: next version after the highest `vX.YY`), then calls release |

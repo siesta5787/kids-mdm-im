@@ -64,6 +64,22 @@ jobs:
             echo "kotlin.compiler.execution.strategy=in-process"
           } >> "$GRADLE_USER_HOME/gradle.properties"
 
+      # Signal runs all ~550 app test classes in one 2 GB test JVM (one fork per 4 CPUs), and
+      # Robolectric leaks memory from class to class. Signal 8.39.5's extra Compose tests ran it out
+      # of heap and the worker then hung until the job timed out. A fresh JVM every 50 classes
+      # keeps the heap in bounds, and exiting on OOM fails the run instead of hanging it.
+      - name: Recycle the unit-test JVM
+        run: |
+          mkdir -p "$GRADLE_USER_HOME/init.d"
+          cat > "$GRADLE_USER_HOME/init.d/kids-test-jvm.gradle.kts" <<'EOF'
+          allprojects {
+            tasks.withType<Test>().configureEach {
+              forkEvery = 50
+              jvmArgs("-XX:+ExitOnOutOfMemoryError")
+            }
+          }
+          EOF
+
       # Robolectric downloads an Android jar per SDK level from Maven Central while the tests run.
       # Central rate-limits GitHub's runners (HTTP 429), which has failed otherwise good runs.
       - name: Cache Robolectric's Android jars
